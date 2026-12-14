@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">Krono</string>
+    <string name="auth_pill_tag">MOD FOKUS</string>
+    <string name="auth_headline">Susun kerja,\nTanpa serabut.</string>
+    <string name="auth_subheadline">Pantau setiap dateline dan ubah prioriti A–E dalam satu sentuhan widget interaktif yang disegerakkan ke awan.</string>
+    <string name="auth_checking">Menyemak sesi…</string>
+    <string name="auth_signing_in">Sedang log masuk…</string>
+    <string name="auth_google_cta">Log Masuk dengan Google</string>
+    <string name="auth_footer_tagline">Minimalis · Futuristik · Responsif</string>
+
+    <string name="label_choose_priority">TUKAR PRIORITI SECARA MANUAL:</string>
+    <string name="cta_new_task">Kerja Baru</string>
+    <string name="cta_add_short">Tambah</string>
+    <string name="cta_create_task">Cipta Kerja Baru</string>
+    <string name="cta_save_changes">Simpan Perubahan</string>
+    <string name="cta_pick_exact_date">Pilih Tarikh</string>
+    <string name="cta_confirm">Sahkan</string>
+    <string name="cta_cancel">Batal</string>
+
+    <string name="sheet_title_new">Kerja Baru</string>
+    <string name="sheet_title_edit">Sunting Kerja</string>
+    <string name="field_task_title">Nama Projek / Kerja</string>
+    <string name="placeholder_task_title">cth. Skrip Finas</string>
+    <string name="field_deadline">TARIKH AKHIR (DATELINE)</string>
+    <string name="field_notes">Nota Ringkas (Pilihan)</string>
+    <string name="placeholder_notes">Tambah catatan atau fokus utama…</string>
+
+    <string name="cd_prev_task">Kerja sebelumnya</string>
+    <string name="cd_next_task">Kerja seterusnya</string>
+    <string name="cd_edit_task">Sunting kerja</string>
+    <string name="cd_delete_task">Padam kerja</string>
+    <string name="cd_toggle_complete">Tanda selesai</string>
+    <string name="cd_toggle_sfx">Togol kesan bunyi</string>
+    <string name="cd_sign_out">Log keluar</string>
+
+    <string name="empty_title">Semua tugasan terurus</string>
+    <string name="empty_subtitle">Tiada kerja dalam paparan ini. Tambah tugasan baharu atau tukar penapis di atas.</string>
+    <string name="bottom_motto">Ketepatan masa,\ndibungkus minimalis.</string>
+</resources>

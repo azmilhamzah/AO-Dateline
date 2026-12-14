@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWorkTask(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.priority is string &&
+             data.priority in ['A', 'B', 'C', 'D', 'E'] &&
+             data.deadlineEpochMillis is int &&
+             data.deadlineEpochMillis > 0 &&
+             (!('deadlineLabel' in data) || (data.deadlineLabel is string && data.deadlineLabel.size() <= 40)) &&
+             (!('previousDeadlineLabel' in data) || (data.previousDeadlineLabel is string && data.previousDeadlineLabel.size() <= 40)) &&
+             data.notes is string &&
+             data.notes.size() <= 500 &&
+             data.completed is bool &&
+             data.sortOrder is int &&
+             data.sortOrder >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserMeta(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.seeded is bool &&
+             data.sfxEnabled is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow get: if isOwner(userId) && isValidId(taskId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'priority', 'deadlineEpochMillis',
+                         'notes', 'completed', 'sortOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'priority', 'deadlineEpochMillis',
+                         'deadlineLabel', 'previousDeadlineLabel', 'notes',
+                         'completed', 'sortOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWorkTask(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidWorkTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['priority', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['deadlineEpochMillis', 'deadlineLabel', 'previousDeadlineLabel', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'priority', 'deadlineEpochMillis', 'deadlineLabel', 'previousDeadlineLabel', 'notes', 'completed', 'sortOrder', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+
+    match /users/{userId}/meta/{docId} {
+      allow get: if isOwner(userId) && docId == 'settings';
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       docId == 'settings' &&
+                       incoming().keys().hasAll(['userId', 'seeded', 'sfxEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'seeded', 'sfxEnabled', 'createdAt', 'updatedAt']) &&
+                       isValidUserMeta(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       docId == 'settings' &&
+                       isValidUserMeta(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'sfxEnabled', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && docId == 'settings';
+    }
+  }
+}

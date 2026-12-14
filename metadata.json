@@ -1,0 +1,6 @@
+{
+  "name": "Krono",
+  "description": "Aplikasi pengurusan kerja dan tarikh akhir moden dengan widget interaktif, prioriti dinamik, dan kesan bunyi futuristik.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

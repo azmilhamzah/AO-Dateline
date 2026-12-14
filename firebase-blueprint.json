@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "WorkTask": {
+      "title": "WorkTask",
+      "description": "A user work item with adjustable priority (A-E) and deadline.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task title (1..120 chars)"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E"],
+          "description": "Priority rank A (highest) through E"
+        },
+        "deadlineEpochMillis": {
+          "type": "integer",
+          "description": "Target deadline timestamp in UTC epoch milliseconds"
+        },
+        "deadlineLabel": {
+          "type": "string",
+          "description": "Optional display label for the deadline (e.g. 25 Dec, Jun 2028)"
+        },
+        "previousDeadlineLabel": {
+          "type": "string",
+          "description": "Optional previous deadline label shown crossed-out when updated"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional task notes (0..500 chars)"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task has been completed"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Tie-break display order"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "priority",
+        "deadlineEpochMillis",
+        "notes",
+        "completed",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMeta": {
+      "title": "UserMeta",
+      "description": "Per-user seeding and audio SFX preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "True after default starter tasks are seeded once"
+        },
+        "sfxEnabled": {
+          "type": "boolean",
+          "description": "Whether futuristic UI SFX are enabled"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "seeded",
+        "sfxEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkTask" },
+      "description": "User's personal work tasks scoped by userId"
+    },
+    "/users/{userId}/meta/{docId}": {
+      "schema": { "$ref": "#/entities/UserMeta" },
+      "description": "User's seeding status and SFX settings"
+    }
+  }
+}
